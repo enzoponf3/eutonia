@@ -290,6 +290,100 @@
                 "the information will only be shown in desktop view"
             ],
             "status": "done"
+        },
+        {
+            "id": 22,
+            "name": "scrollytelling-foundation",
+            "title": "Scrollytelling foundation",
+            "description": "Install GSAP and add a reusable, progressive-enhancement scroll orchestration module for the Eutonía page.",
+            "acceptance": [
+                "package.json declares gsap as a dependency and npm install resolves it.",
+                "src/lib/scrollytelling.ts exports init_scrollytelling(root) and registers ScrollTrigger once with gsap.registerPlugin.",
+                "All animations are created inside gsap.matchMedia() contexts so they revert automatically; no markers: true remains in the source.",
+                "The module creates ScrollTriggers in page order or sets refreshPriority, and calls ScrollTrigger.refresh() after window load and document.fonts.ready.",
+                "With prefers-reduced-motion: reduce no ScrollTrigger animation is created and the content stays fully visible.",
+                "src/lib/scroll_progress.ts exposes pure helpers for chapter/progress math with unit tests in tests/scroll_progress.test.ts.",
+                "tests/scrollytelling.test.ts asserts plugin registration, matchMedia usage, refresh calls and the absence of production markers.",
+                "./init.sh finishes with exit code 0."
+            ],
+            "status": "pending"
+        },
+        {
+            "id": 23,
+            "name": "scrolly-hero",
+            "title": "Scroll-driven hero",
+            "description": "Turn the Eutonía hero into the opening beat of a scroll narrative where the tree and copy respond to scroll.",
+            "acceptance": [
+                "The hero exposes a data-scrolly-hero root and a data-scrolly-visual wrapper around EUTONIA.hero_image.",
+                "On desktop, scrolling pins the hero visual briefly and scrubs a clip-path/scale reveal so the tree appears to grow from its roots, while the intro copy parallaxes and fades.",
+                "The pinned element is the wrapper; only its children are animated.",
+                "On mobile and with reduced motion there is no pinning: the tree is shown immediately and only a short reveal is used.",
+                "The hero keeps exactly one h1 and all copy is present in the DOM before JavaScript runs.",
+                "tests/layout.test.ts is updated to cover data-scrolly-hero, pin, scrub and the reduced-motion branch.",
+                "./init.sh finishes with exit code 0."
+            ],
+            "status": "pending"
+        },
+        {
+            "id": 24,
+            "name": "scrolly-chapters",
+            "title": "Scroll-driven chapters",
+            "description": "Replace the IntersectionObserver reveals in the two Eutonía sections with a sticky visual column and scroll-activated chapter steps.",
+            "acceptance": [
+                "The EUTONIA.sections map renders inside a data-scrolly-chapters container with one data-scrolly-step per section.",
+                "On desktop the visual column is sticky/pinned while the text steps scroll; the active step receives is-active and an accessible aria-current attribute.",
+                "Chapter order and copy still come from EUTONIA.sections, preserving the alternating md:order-1/md:order-2 layout.",
+                "On mobile the steps stack linearly with no pinning and no horizontal overflow.",
+                "The old IntersectionObserver block for these sections is removed or replaced, and tests/layout.test.ts no longer asserts it.",
+                "ScrollTrigger.refresh() runs once images and fonts are ready.",
+                "./init.sh finishes with exit code 0."
+            ],
+            "status": "pending"
+        },
+        {
+            "id": 25,
+            "name": "scrolly-statement-principles",
+            "title": "Scroll-driven statement and principles",
+            "description": "Choreograph the statement and the three principles as the closing beat of the narrative.",
+            "acceptance": [
+                "The statement is revealed word-by-word or line-by-line with a scrubbed timeline, using SplitText or explicit line containers.",
+                "The three principle cards enter with one batched/staggered reveal using ScrollTrigger.batch() or a single timeline.",
+                "Only transforms, opacity or clip-path are tweened; no layout properties such as width or height are animated.",
+                "With reduced motion the statement and the cards are shown in their final state.",
+                "tests/layout.test.ts covers the new data-scrolly-statement and data-scrolly-principles hooks.",
+                "./init.sh finishes with exit code 0."
+            ],
+            "status": "pending"
+        },
+        {
+            "id": 26,
+            "name": "scrolly-hardening",
+            "title": "Scrollytelling accessibility and performance",
+            "description": "Harden the Eutonía narrative for reduced motion, no-JS, mobile and layout stability before closing.",
+            "acceptance": [
+                "Without JavaScript or with prefers-reduced-motion: reduce, every chapter, image and principle is visible and the page does not rely on hidden states.",
+                "No ScrollTrigger markers ship and every created trigger is reverted on page teardown.",
+                "Pinned sections reserve their space with pinSpacing or an explicit min-height and cause no visible layout shift on load or refresh.",
+                "Images keep intrinsic width and height and lazy loading below the fold.",
+                "A manual check at 360px, 768px and 1280px shows no horizontal scroll and the fixed header and Reservar button still work.",
+                "./init.sh finishes with exit code 0."
+            ],
+            "status": "pending"
+        },
+        {
+            "id": 27,
+            "name": "scrolly-progress",
+            "title": "Chapter progress indicator",
+            "description": "Add a subtle chapter indicator to the Eutonía narrative (optional).",
+            "acceptance": [
+                "A progress rail is shown only inside the /eutonia narrative and lists the chapter titles from EUTONIA.sections plus the principles.",
+                "The active item updates from ScrollTrigger onUpdate or onToggle and is marked with aria-current.",
+                "The rail is keyboard reachable and each item links to its chapter anchor.",
+                "It does not overlap the fixed header or the Reservar button at 360px.",
+                "With reduced motion the indicator stays but its transitions are removed.",
+                "./init.sh finishes with exit code 0."
+            ],
+            "status": "pending"
         }
     ]
 }

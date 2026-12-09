@@ -18,6 +18,7 @@ AGENTS.md
 | `docs/conventions.md`        | Style rules, names, structure                     | Before write code |
 | `docs/verification.md`       | How to verify that your work works                    | Before change a task to `done`                        |
 | `docs/comments.md`           | Static-friendly comments and alumni testimonials plan | Before implementing a comments section                |
+| `docs/scrollytelling.md`     | Analysis and plan for the Eutonía scroll narrative    | Before implementing scrollytelling features (22-27)   |
 | `CHECKPOINTS.md`             | objective criteria of "correct final state"            | For auto-evaluation |
 | `.opencode/agents/`            | Subagents definitions (leader, implementer, reviewer) | If work is orchestrated |
 | `src/`                       | Application code                                   | To implement |
