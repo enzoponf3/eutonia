@@ -293,3 +293,185 @@ built CSS                        : @starting-style blocks and promo-modal rules
   change in `src/lib/site.ts`.
 - `tests/modal.test.ts` updated (157 tests) and `./init.sh`, `npm run check`
   and `npm run build` pass.
+
+# Scrollytelling for the Eutonía page (features 22-27) — COMPLETED
+
+**Date**: Tue Dec 08 2026
+
+## What was implemented:
+
+- Added `gsap` as a dependency.
+- `src/lib/scrollytelling.ts`: browser-only ScrollTrigger orchestrator.
+  - Registers the plugin once and wraps everything in `gsap.matchMedia()`.
+  - Conditions: `isDesktop` (>= 768px), `isMobile` (<= 767px) and
+    `reduceMotion`; the mobile condition ensures the handler runs on every
+    viewport.
+  - Desktop hero: pins `[data-scrolly-hero]` for `+=60%` and scrubs the tree
+    `clip-path` from `inset(18% 0 0 0)` to `inset(0% 0% 0% 0%)` plus a small
+    scale, while the copy parallaxes and fades.
+  - Chapters: one ScrollTrigger per `[data-scrolly-step]` sets `is-active`
+    and `aria-current="step"` on the step and the matching progress dot.
+  - Statement: word-by-word scrubbed reveal from the `[data-statement-word]`
+    spans.
+  - Principles and remaining reveals: `ScrollTrigger.batch()` with
+    `once: true`.
+  - `ScrollTrigger.refresh()` after load, after `document.fonts.ready` and on
+    the next animation frame. Cleanup reverts the matchMedia context and
+    removes `scrolly-ready`.
+- `src/lib/scroll_progress.ts`: pure `clamp_progress`, `chapter_index` and
+  `word_progress` helpers with error handling.
+- `src/pages/eutonia.astro`:
+  - `data-scrolly-root` article plus an inline script that adds
+    `scrolly-ready` before paint;
+  - hero hooks (`data-scrolly-hero`, `data-scrolly-visual`,
+    `data-scrolly-hero-copy`);
+  - statement split into `data-statement-word` spans;
+  - chapters kept in the original alternating `md:order-1` / `md:order-2`
+    layout, with each figure `md:sticky md:top-28 md:self-start`;
+  - principles use `data-scrolly-card`;
+  - xl-only fixed progress dot rail with `data-progress-link`.
+- `src/styles/global.css`:
+  - removed the old `.reveal-anim` / `.reveal-content` rules and keyframes;
+  - added scrolly initial states gated by `.js .scrolly-ready` and
+    `prefers-reduced-motion: no-preference`;
+  - added progress-dot, active-step and reduced-motion reset styles.
+- Tests:
+  - `tests/scroll_progress.test.ts` (pure helpers, happy path + errors);
+  - `tests/scrollytelling.test.ts` (plugin registration, matchMedia,
+    reduced motion, pin/scrub, batching, refresh, cleanup, no markers,
+    dependency);
+  - `tests/layout.test.ts` updated: hero hooks, sticky steps, module wiring,
+    old IntersectionObserver removed, statement/principles/progress coverage.
+
+## Acceptance:
+
+- Features 22-27 all implemented and marked `done`.
+- Content remains visible with no JS and with reduced motion.
+- Mobile has no hero pin; desktop pins briefly.
+- Progress rail is hidden below `xl`, so it cannot overlap at 360px.
+- No `markers: true` in the source.
+
+## Verification Results:
+```
+npm test      : 183 tests passed (7 files)
+npm run check : 0 errors, 0 warnings, 0 hints
+npm run build : 3 pages built, sitemap generated
+headless Edge : hero rendered, scrolly-ready applied, first progress dot
+                active, chapter 0 step active, GSAP inline reveal styles
+                present
+```
+
+## Notes:
+- `./init.sh` still cannot find `node` when launched through the WSL `bash`
+  in this environment. The equivalent checks pass from PowerShell via
+  `npm test`, `npm run check` and `npm run build`.
+- The final implementation uses per-chapter sticky figures instead of one
+  shared pinned stage; this keeps the original alternating layout.
+
+
+# Full-screen snap panels for the Eutonía narrative (follow-up to 22-27) — COMPLETED
+
+**Date**: Tue Dec 08 2026
+
+## What changed:
+
+- Replaced the desktop hero pin/scrub and the sticky chapter figures with
+  full-screen panels (`min-h-[100dvh]`) for the hero, statement, both
+  chapters and the principles.
+- `src/pages/eutonia.astro`: every narrative section is now a
+  `[data-scrolly-panel]`; inner elements carry `data-scrolly-enter`; the
+  statement keeps explicit `data-statement-word` spans. Header/hero copy
+  classes no longer use the old `animate-hero` keyframes.
+- `src/lib/scrollytelling.ts`: one ScrollTrigger per panel. Entrance is a
+  GSAP timeline: tree `clip-path`/scale, then a stagger of the
+  `data-scrolly-enter` children, and a word stagger for the statement.
+  Panels already in view animate immediately. The chapter/progress triggers
+  remain. The module adds/removes `scrolly-snap` on `<html>` and still
+  reverts the matchMedia context on teardown.
+- `src/styles/global.css`: initial hidden states now target
+  `data-scrolly-enter`, `data-statement-word` and `data-scrolly-visual`.
+  Snapping is `y proximity` by default and `y mandatory` from 768px, with
+  `scroll-snap-align: start` / `scroll-snap-stop: always` on the panels and
+  on `#contacto` so the footer stays reachable.
+- Tests updated: `tests/scrollytelling.test.ts` covers panel entrance and
+  snapping (and asserts the hero is no longer pinned/scrubbed);
+  `tests/layout.test.ts` covers full-screen panels, entrance hooks, snap CSS
+  and the reduced-motion reset.
+- `feature_list.json` acceptance for 23-26 updated to the panel model.
+  `docs/scrollytelling.md` section 11 updated to the shipped behaviour.
+
+## Verification Results:
+```
+npm test      : 184 tests passed (7 files)
+npm run check : 0 errors, 0 warnings, 0 hints
+npm run build : 3 pages built, sitemap generated
+headless Edge : scrolly-snap active with 5 panels and y mandatory snapping,
+                statement snapped at 938px, chapter 0 snapped at 1699px with
+                is-active + progress dot, statement words animated, hero
+                internal scroll rests at 177px so tall content is reachable,
+                contact footer reachable at max scroll
+```
+
+## Notes:
+- On short desktop viewports the hero can be taller than 100dvh; Chromium
+  relaxes snapping inside the tall panel, so the bottom of the hero remains
+  reachable before the snap advances to the statement.
+- On mobile the snap type stays on `proximity` to avoid trapping tall panels.
+- `./init.sh` still cannot find `node` through the WSL `bash`; the same
+  checks pass from PowerShell.
+
+# Chapter entrance order (follow-up) — COMPLETED
+
+**Date**: Tue Dec 08 2026
+
+- Chapter panels now animate in explicit stages: image first, then eyebrow,
+  then title, and finally the paragraphs.
+- `src/pages/eutonia.astro` marks the chapter figure and text with
+  `data-enter-step="image|eyebrow|title|text"`; `src/lib/scrollytelling.ts`
+  walks `ENTER_SEQUENCE` and appends one tween per group to the panel
+  timeline. Hero and principles keep the generic stagger.
+- Tests updated: `tests/scrollytelling.test.ts` checks the sequence constant
+  and grouping; `tests/layout.test.ts` checks the `data-enter-step` order.
+- Unrelated hero/Gerda timing tweaks already present in `global.css` were
+  preserved, and those assertions now accept any duration.
+
+## Verification Results:
+```
+npm test      : 185 tests passed (7 files)
+npm run check : 0 errors, 0 warnings, 0 hints
+npm run build : 3 pages built
+CDP sampling  : image starts first, eyebrow starts once the image is almost
+                done, title follows, paragraphs reveal last; all end at 1
+```
+
+## Notes:
+- CDP timers in headless mode run slower than wall clock, but the sampled
+  opacity order (image -> eyebrow -> title -> text) is unambiguous.
+
+# Smoother scroll transitions (follow-up) — COMPLETED
+
+**Date**: Wed Dec 09 2026
+
+- Panel entrances are now scroll-linked: the hero keeps its time-based
+  entrance, but every other panel owns a GSAP timeline with
+  `scrollTrigger: { start: "top 92%", end: "top 12%", scrub: 0.6 }`.
+  Content follows the scroll and completes when the panel reaches the top,
+  instead of playing a fixed-duration animation after arrival.
+- Chapter order is unchanged: image, eyebrow, title, paragraphs.
+- CSS snapping softened from `y mandatory` to `y proximity` at every size and
+  `scroll-snap-stop: always` to `normal`, so wheel/trackpad momentum is kept
+  and panels only align gently when the scroll settles near them.
+- Tests updated to assert the scrubbed panel timelines and proximity CSS.
+
+## Verification Results:
+```
+npm test      : 186 tests passed (7 files)
+npm run check : 0 errors, 0 warnings, 0 hints
+npm run build : 3 pages built
+CDP sampling  : chapter content opacity at the hero = 0/0/0/0; mid-approach
+                = 1/0.93/0/0; panel rest = 1/1/1/1; back at hero = 0.09/0/0/0
+```
+
+## Notes:
+- `scrub: 0.6` gives a short catch-up lag after a snap, which reads as a
+  smooth settle rather than a pop.

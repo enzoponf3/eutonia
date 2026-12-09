@@ -306,54 +306,54 @@
                 "tests/scrollytelling.test.ts asserts plugin registration, matchMedia usage, refresh calls and the absence of production markers.",
                 "./init.sh finishes with exit code 0."
             ],
-            "status": "pending"
+            "status": "done"
         },
         {
             "id": 23,
             "name": "scrolly-hero",
-            "title": "Scroll-driven hero",
-            "description": "Turn the Eutonía hero into the opening beat of a scroll narrative where the tree and copy respond to scroll.",
+            "title": "Full-screen scroll hero",
+            "description": "Turn the Eutonía hero into the opening full-screen beat of a snap-scrolling narrative where the tree and copy animate on entrance.",
             "acceptance": [
-                "The hero exposes a data-scrolly-hero root and a data-scrolly-visual wrapper around EUTONIA.hero_image.",
-                "On desktop, scrolling pins the hero visual briefly and scrubs a clip-path/scale reveal so the tree appears to grow from its roots, while the intro copy parallaxes and fades.",
-                "The pinned element is the wrapper; only its children are animated.",
-                "On mobile and with reduced motion there is no pinning: the tree is shown immediately and only a short reveal is used.",
+                "The hero exposes a data-scrolly-hero / data-scrolly-panel root, a data-scrolly-visual wrapper around EUTONIA.hero_image, and data-scrolly-enter hooks for the copy.",
+                "The hero fills at least the viewport (min-h-[100dvh]); its tree clip-path/scale entrance and the copy stagger play when the panel enters.",
+                "Scrolling uses gentle proximity snapping between the hero, statement and chapters, and each panel's entrance is scrubbed with the scroll; the hero is not pinned.",
+                "With reduced motion the tree and copy are shown immediately and no snapping or entrance timeline is created.",
                 "The hero keeps exactly one h1 and all copy is present in the DOM before JavaScript runs.",
-                "tests/layout.test.ts is updated to cover data-scrolly-hero, pin, scrub and the reduced-motion branch.",
+                "tests/layout.test.ts and tests/scrollytelling.test.ts cover the full-screen hooks, entrance timeline and scroll snapping.",
                 "./init.sh finishes with exit code 0."
             ],
-            "status": "pending"
+            "status": "done"
         },
         {
             "id": 24,
             "name": "scrolly-chapters",
-            "title": "Scroll-driven chapters",
-            "description": "Replace the IntersectionObserver reveals in the two Eutonía sections with a sticky visual column and scroll-activated chapter steps.",
+            "title": "Full-screen scroll chapters",
+            "description": "Replace the IntersectionObserver reveals in the two Eutonía sections with full-screen snap panels and scroll-activated chapter steps.",
             "acceptance": [
                 "The EUTONIA.sections map renders inside a data-scrolly-chapters container with one data-scrolly-step per section.",
-                "On desktop the visual column is sticky/pinned while the text steps scroll; the active step receives is-active and an accessible aria-current attribute.",
+                "Each chapter is a data-scrolly-panel with min-h-[100dvh]; its figure and text animate in with a staggered entrance and the active step receives is-active and an accessible aria-current attribute.",
                 "Chapter order and copy still come from EUTONIA.sections, preserving the alternating md:order-1/md:order-2 layout.",
-                "On mobile the steps stack linearly with no pinning and no horizontal overflow.",
+                "On mobile the panels stack linearly with no horizontal overflow and keep the same proximity snapping.",
                 "The old IntersectionObserver block for these sections is removed or replaced, and tests/layout.test.ts no longer asserts it.",
-                "ScrollTrigger.refresh() runs once images and fonts are ready.",
+                "ScrollTrigger.refresh() runs once images and fonts are ready so snapped panel offsets stay correct.",
                 "./init.sh finishes with exit code 0."
             ],
-            "status": "pending"
+            "status": "done"
         },
         {
             "id": 25,
             "name": "scrolly-statement-principles",
-            "title": "Scroll-driven statement and principles",
-            "description": "Choreograph the statement and the three principles as the closing beat of the narrative.",
+            "title": "Full-screen statement and principles",
+            "description": "Choreograph the statement and the three principles as full-screen closing beats of the narrative.",
             "acceptance": [
-                "The statement is revealed word-by-word or line-by-line with a scrubbed timeline, using SplitText or explicit line containers.",
-                "The three principle cards enter with one batched/staggered reveal using ScrollTrigger.batch() or a single timeline.",
+                "The statement is a full-screen data-scrolly-panel whose words are explicit data-statement-word spans, revealed with a staggered entrance.",
+                "The principles form a full-screen data-scrolly-panel whose three cards enter with one staggered entrance timeline.",
                 "Only transforms, opacity or clip-path are tweened; no layout properties such as width or height are animated.",
                 "With reduced motion the statement and the cards are shown in their final state.",
                 "tests/layout.test.ts covers the new data-scrolly-statement and data-scrolly-principles hooks.",
                 "./init.sh finishes with exit code 0."
             ],
-            "status": "pending"
+            "status": "done"
         },
         {
             "id": 26,
@@ -362,13 +362,13 @@
             "description": "Harden the Eutonía narrative for reduced motion, no-JS, mobile and layout stability before closing.",
             "acceptance": [
                 "Without JavaScript or with prefers-reduced-motion: reduce, every chapter, image and principle is visible and the page does not rely on hidden states.",
-                "No ScrollTrigger markers ship and every created trigger is reverted on page teardown.",
-                "Pinned sections reserve their space with pinSpacing or an explicit min-height and cause no visible layout shift on load or refresh.",
+                "No ScrollTrigger markers ship, every created trigger is reverted on page teardown, and the scrolly-snap class is removed.",
+                "Each panel reserves at least 100dvh with no visible layout shift on load or refresh, and the contact footer stays reachable with proximity snapping.",
                 "Images keep intrinsic width and height and lazy loading below the fold.",
                 "A manual check at 360px, 768px and 1280px shows no horizontal scroll and the fixed header and Reservar button still work.",
                 "./init.sh finishes with exit code 0."
             ],
-            "status": "pending"
+            "status": "done"
         },
         {
             "id": 27,
@@ -383,7 +383,7 @@
                 "With reduced motion the indicator stays but its transitions are removed.",
                 "./init.sh finishes with exit code 0."
             ],
-            "status": "pending"
+            "status": "done"
         }
     ]
 }

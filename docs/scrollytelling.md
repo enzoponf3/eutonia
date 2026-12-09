@@ -182,3 +182,70 @@ Full acceptance criteria live in `feature_list.json`.
 - **Cleanup:** use `gsap.matchMedia()` only; don't mix `gsap.context()` inside
   it. If Astro view transitions are added later, wire `mm.revert()` to
   `astro:before-swap`.
+
+## 11. Implementation notes (as shipped)
+
+Features **22–27** are implemented and `done`.
+
+### Final behaviour
+
+- `gsap` is a production dependency.
+- `src/lib/scrollytelling.ts` exports `init_scrollytelling(root)`:
+  - registers `ScrollTrigger` once;
+  - uses `gsap.matchMedia()` with `always`, `isDesktop`, `isMobile` and
+    `reduceMotion` conditions; the `always` condition guarantees the handler
+    runs at every viewport width;
+  - adds the `scrolly-snap` class to `<html>` and removes it on teardown, so
+    scroll snapping is scoped to this page;
+  - creates one `ScrollTrigger` per panel. The hero keeps a time-based
+    entrance on load; every other panel owns a timeline scrubbed with
+    `scrub: 0.6`, so its content follows the scroll smoothly instead of
+    popping in after arrival. The tree (`[data-scrolly-visual]`) grows
+    through `clip-path` + scale, the `[data-scrolly-enter]` children stagger
+    up, and the `[data-statement-word]` spans reveal word by word;
+  - chapters use explicit `data-enter-step` values and animate in strict
+    order: image, then eyebrow, then title, then the paragraphs;
+  - panels already in view when the page loads animate immediately instead of
+    waiting for a scroll event;
+  - creates one trigger per chapter step and sets `is-active` +
+    `aria-current="step"` on the step and the matching progress dot;
+  - calls `ScrollTrigger.refresh()` after `window.load`, after
+    `document.fonts.ready` and once on the next animation frame;
+  - returns a cleanup that reverts the matchMedia context, removes the
+    `scrolly-snap` class and removes `scrolly-ready`.
+- `src/lib/scroll_progress.ts` holds the pure `clamp_progress`,
+  `chapter_index` and `word_progress` helpers, unit-tested in Node.
+- The hero, statement, each chapter and the principles section are
+  full-screen panels (`min-h-[100dvh]`). The chapter layout keeps the
+  original alternating `md:order-1` / `md:order-2` markup, and each panel
+  gets its entrance animation from its own trigger. The hero is no longer
+  pinned or scrubbed.
+- Scroll snapping is declared in CSS with `y proximity` and
+  `scroll-snap-stop: normal` on every `[data-scrolly-panel]` and on
+  `#contacto`. Proximity leaves wheel and trackpad momentum intact and only
+  gently aligns a panel when the scroll settles near it, while still letting
+  the contact footer be reached after the last panel.
+- The progress rail is a fixed dot list shown only from the `xl` breakpoint.
+  It is hidden at 360px, so it cannot overlap the header or the fixed
+  `Reservar` button.
+- `scrolly-ready` is added by an inline script at the start of the article,
+  so the hidden initial states are applied before the first paint. The states
+  are also gated behind `.js` and
+  `@media (prefers-reduced-motion: no-preference)`, so no-JS and
+  reduced-motion visitors see the full content and no snapping is enabled.
+
+### Verification
+
+```
+npm test      : 186 tests passed (7 files)
+npm run check : 0 errors, 0 warnings, 0 hints
+npm run build : 3 pages built, sitemap generated
+headless Edge : scrolly-snap active with 5 panels and proximity snapping;
+                chapter content is hidden at the hero, partially revealed
+                mid-approach, fully revealed when the panel rests at the
+                top, and reverses when scrolling back to the hero
+```
+
+`./init.sh` still reports `node` missing when launched through the WSL
+`bash` available in this environment; the same checks pass through
+`npm test` / `npm run check` / `npm run build` from PowerShell.

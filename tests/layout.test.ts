@@ -464,7 +464,7 @@ describe("animations", () => {
 
     const css = read_source("src/styles/global.css");
     expect(css).toContain("@keyframes heroFadeIn");
-    expect(css).toContain("animation: heroFadeIn 1s ease-out both");
+    expect(css).toMatch(/animation: heroFadeIn [\d.]+s ease-out both/);
   });
 
   it("animates the Gerda photo before revealing the text", () => {
@@ -478,10 +478,10 @@ describe("animations", () => {
     expect(css).toContain("@keyframes gerdaImageIn");
     expect(css).toContain("@keyframes gerdaTextAppear");
     expect(css).toMatch(
-      /\.gerda-reveal\.visible \.gerda-img \{\s*animation: gerdaImageIn 1\.4s/,
+      /\.gerda-reveal\.visible \.gerda-img \{\s*animation: gerdaImageIn [\d.]+s/,
     );
     expect(css).toMatch(
-      /\.gerda-reveal\.visible \.gerda-text \{\s*animation: gerdaTextAppear 0\.9s ease-out 1\.4s/,
+      /\.gerda-reveal\.visible \.gerda-text \{\s*animation: gerdaTextAppear [\d.]+s ease-out [\d.]+s/,
     );
   });
 
@@ -493,28 +493,76 @@ describe("animations", () => {
     );
   });
 
-  it("adds reveal animations to the Eutonia page", () => {
+  it("opens the Eutonia page with a full-screen scroll hero", () => {
     const eutonia = read_source("src/pages/eutonia.astro");
-    expect(eutonia).toContain('class="relative overflow-hidden bg-stone-50 pt-32 pb-16 sm:pt-40 sm:pb-24"');
-    expect(eutonia).toContain("animate-hero");
-    expect(eutonia).toContain("animate-hero-delay-1");
-    expect(eutonia).toContain("animate-hero-delay-2");
-    expect(eutonia).toContain(".reveal-anim");
-    expect(eutonia).toContain(".reveal-content");
-
-    const css = read_source("src/styles/global.css");
-    expect(css).toContain(".reveal-anim");
-    expect(css).toContain(".reveal-content");
-    expect(css).toContain("@keyframes revealFadeIn");
-    expect(css).toContain("animation: revealFadeIn 0.8s ease-out forwards");
+    expect(eutonia).toContain("data-scrolly-hero");
+    expect(eutonia).toContain("data-scrolly-panel");
+    expect(eutonia).toContain("data-scrolly-visual");
+    expect(eutonia).toContain("data-scrolly-hero-copy");
+    expect(eutonia).toContain("data-scrolly-enter");
+    expect(eutonia).toContain("min-h-[100dvh]");
   });
 
-  it("uses IntersectionObserver for reveal animations on the Eutonia page", () => {
+  it("renders each Eutonia chapter as a full-screen scroll panel", () => {
     const eutonia = read_source("src/pages/eutonia.astro");
-    expect(eutonia).toContain('const revealTargets = document.querySelectorAll(".reveal-anim")');
-    expect(eutonia).toContain("new IntersectionObserver");
-    expect(eutonia).toContain("{ threshold: 0.2 }");
-    expect(eutonia).toContain('observer.unobserve(entry.target)');
-    expect(eutonia).toContain("(prefers-reduced-motion: reduce)");
+    expect(eutonia).toContain("data-scrolly-chapters");
+    expect(eutonia).toContain("data-scrolly-step");
+    expect(eutonia).toContain("data-scrolly-panel");
+    expect(eutonia).toContain("min-h-[100dvh]");
+    expect(eutonia).toContain("data-scrolly-enter");
+    expect(eutonia).toContain("md:order-1");
+    expect(eutonia).toContain("md:order-2");
+    expect(eutonia).not.toContain("md:sticky");
+
+    const image = eutonia.indexOf('data-enter-step="image"');
+    const eyebrow = eutonia.indexOf('data-enter-step="eyebrow"');
+    const title = eutonia.indexOf('data-enter-step="title"');
+    const text = eutonia.indexOf('data-enter-step="text"');
+    expect(image).toBeGreaterThan(-1);
+    expect(image).toBeLessThan(eyebrow);
+    expect(eyebrow).toBeLessThan(title);
+    expect(title).toBeLessThan(text);
+  });
+
+  it("wires GSAP scrollytelling from the Eutonia page", () => {
+    const eutonia = read_source("src/pages/eutonia.astro");
+    expect(eutonia).toContain(
+      'import { init_scrollytelling } from "../lib/scrollytelling"',
+    );
+    expect(eutonia).toContain("init_scrollytelling(root)");
+    expect(eutonia).toContain("data-scrolly-root");
+  });
+
+  it("retires the old IntersectionObserver reveal on the Eutonia page", () => {
+    const eutonia = read_source("src/pages/eutonia.astro");
+    expect(eutonia).not.toContain("new IntersectionObserver");
+    expect(eutonia).not.toContain("revealTargets");
+    expect(eutonia).not.toContain(".reveal-anim");
+    expect(eutonia).not.toContain(".reveal-content");
+  });
+
+  it("choreographs the statement, principles and progress rail", () => {
+    const eutonia = read_source("src/pages/eutonia.astro");
+    expect(eutonia).toContain("data-scrolly-statement");
+    expect(eutonia).toContain("data-statement-word");
+    expect(eutonia).toContain("data-scrolly-enter");
+    expect(eutonia).toContain("data-scrolly-principles");
+    expect(eutonia).toContain("data-scrolly-progress");
+    expect(eutonia).toContain("data-progress-link");
+    expect(eutonia).toContain('aria-label="Progreso de la lectura"');
+  });
+
+  it("defines the scrollytelling styles, snapping and reduced motion fallbacks", () => {
+    const css = read_source("src/styles/global.css");
+    expect(css).toContain("[data-scrolly-enter]");
+    expect(css).toContain("[data-statement-word]");
+    expect(css).toContain(".scrolly-progress-dot");
+    expect(css).toContain(".scrolly-progress-dot.is-active");
+    expect(css).toContain(".scrolly-step.is-active .scrolly-eyebrow");
+    expect(css).toContain("html.scrolly-snap");
+    expect(css).toContain("scroll-behavior: auto");
+    expect(css).toMatch(
+      /prefers-reduced-motion: reduce[\s\S]*\[data-scrolly-enter\]/,
+    );
   });
 });

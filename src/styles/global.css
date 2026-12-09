@@ -55,27 +55,43 @@
 }
 
 @keyframes heroFadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes gerdaImageIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes gerdaTextAppear {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 
-@keyframes revealFadeIn {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-hero {
-  animation: heroFadeIn 1s ease-out both;
+  animation: heroFadeIn 1.5s ease-out both;
 }
 
 .animate-hero-delay-1 {
@@ -108,61 +124,98 @@
 }
 
 .js .gerda-reveal.visible .gerda-img {
-  animation: gerdaImageIn 1.4s ease-out forwards;
+  animation: gerdaImageIn 4s ease-out forwards;
 }
 
 .js .gerda-reveal.visible .gerda-text {
-  animation: gerdaTextAppear 0.9s ease-out 1.4s forwards;
+  animation: gerdaTextAppear 5s ease-out 7s forwards;
 }
 
 .js .gerda-reveal.visible .gerda-caption {
-  animation: gerdaTextAppear 0.9s ease-out 1.8s forwards;
+  animation: gerdaTextAppear 5s ease-out 7s forwards;
 }
 
-.reveal-anim {
-  opacity: 1;
+.scrolly-progress-dot {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease;
 }
 
-.js .reveal-anim {
-  opacity: 0;
+.scrolly-progress-dot.is-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  transform: scale(1.35);
 }
 
-.js .reveal-anim.visible {
-  animation: revealFadeIn 0.8s ease-out forwards;
+.scrolly-progress-dot:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
 }
 
-.reveal-content {
-  opacity: 1;
-  transform: translateY(0);
+.scrolly-step .scrolly-eyebrow {
+  transition: color 320ms ease;
 }
 
-.js .reveal-content {
-  opacity: 0;
-  transform: translateY(12px);
+.scrolly-step.is-active .scrolly-eyebrow {
+  color: var(--color-primary);
 }
 
-.js .reveal-anim.visible .reveal-content {
-  animation: revealFadeIn 0.8s ease-out forwards;
+@media (prefers-reduced-motion: no-preference) {
+
+  .js .scrolly-ready [data-scrolly-enter],
+  .js .scrolly-ready [data-statement-word] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .js .scrolly-ready [data-scrolly-visual] {
+    opacity: 0;
+    transform: scale(0.94) translateY(24px);
+    clip-path: inset(0% 0% 18% 0%);
+  }
+
+  html.scrolly-snap {
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .js .scrolly-ready [data-scrolly-enter],
+  .js .scrolly-ready [data-statement-word],
+  .js .scrolly-ready [data-scrolly-visual] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  html.scrolly-snap {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+
+  .scrolly-progress-dot,
+  .scrolly-step .scrolly-eyebrow {
+    transition: none;
+  }
 }
 
 .reviews-viewport {
   position: relative;
   overflow: hidden;
   padding-block: 1.25rem;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000 15%,
-    #000 85%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000 15%,
-    #000 85%,
-    transparent 100%
-  );
+  -webkit-mask-image: linear-gradient(to right,
+      transparent 0%,
+      #000 15%,
+      #000 85%,
+      transparent 100%);
+  mask-image: linear-gradient(to right,
+      transparent 0%,
+      #000 15%,
+      #000 85%,
+      transparent 100%);
 }
 
 .reviews-track {
@@ -226,10 +279,12 @@
     transform: scale(1);
     opacity: 0.45;
   }
+
   70% {
     transform: scale(1.35);
     opacity: 0;
   }
+
   100% {
     transform: scale(1.35);
     opacity: 0;
@@ -288,12 +343,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-hero,
   .js .gerda-reveal .gerda-img,
   .js .gerda-reveal .gerda-text,
-  .js .gerda-reveal .gerda-caption,
-  .js .reveal-anim,
-  .reveal-content {
+  .js .gerda-reveal .gerda-caption {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
