@@ -124,15 +124,15 @@
 }
 
 .js .gerda-reveal.visible .gerda-img {
-  animation: gerdaImageIn 4s ease-out forwards;
+  animation: gerdaImageIn 1s ease-out forwards;
 }
 
 .js .gerda-reveal.visible .gerda-text {
-  animation: gerdaTextAppear 5s ease-out 7s forwards;
+  animation: gerdaTextAppear 1s ease-out 0.9s forwards;
 }
 
 .js .gerda-reveal.visible .gerda-caption {
-  animation: gerdaTextAppear 5s ease-out 7s forwards;
+  animation: gerdaTextAppear 1s ease-out 0.9s forwards;
 }
 
 .scrolly-progress-dot {
